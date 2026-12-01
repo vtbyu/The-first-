@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the first</title>
+<style>
+:root{--blue:#1a56db;--line:#d6e0f5;--muted:#5b6b8c}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--blue);font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 20px 48px}
+h1{font-family:Georgia,serif;font-size:clamp(48px,14vw,84px);text-align:center;margin:24px 0 8px;direction:ltr}
+.sub{text-align:center;color:var(--muted);margin:0 0 32px}
+.card{border:2px solid var(--line);border-radius:16px;padding:20px;margin-bottom:24px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;color:var(--blue);margin-bottom:16px;background:#fff}
+input[type=file]{border:2px dashed var(--blue)}
+button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 24px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+button:disabled{opacity:.5}
+.msg{margin-top:10px;font-size:14px;min-height:20px}
+h2{font-size:20px;margin:0 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row a{color:var(--blue);font-weight:700}
+.name{font-weight:700;word-break:break-word}
+.del{background:none;color:#b42318;width:auto;padding:6px 10px;font-size:14px;border:1px solid #f0c9c5}
+.empty{color:var(--muted)}
+.link{background:none;color:var(--muted);font-size:13px;width:auto;padding:0;text-decoration:underline;font-weight:400}
+.foot{text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>the first</h1>
+<p class="sub">منصة مشاريع الطلاب</p>
+
+<section class="card" id="loginBox" hidden>
+<label for="email">الإيميل</label>
+<input type="email" id="email" dir="ltr">
+<label for="pass">الباسورد</label>
+<input type="password" id="pass" dir="ltr">
+<button id="loginBtn">دخول</button>
+<div class="msg" id="loginMsg"></div>
+</section>
+
+<section class="card" id="adminBox" hidden>
+<label for="name">اسم الطالب</label>
+<input type="text" id="name" placeholder="اكتب اسم الطالب هنا">
+<label for="file">ملف المشروع</label>
+<input type="file" id="file">
+<button id="saveBtn">حفظ</button>
+<div class="msg" id="msg"></div>
+</section>
+
+<section class="card">
+<h2>المشاريع</h2>
+<div id="list"><span class="empty">جاري التحميل…</span></div>
+</section>
+
+<div class="foot">
+<button class="link" id="toggleLogin">دخول الأدمن</button>
+<button class="link" id="logoutBtn" hidden>تسجيل خروج</button>
+</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAUItz8SMeIDepKP8diDUJ6kElzmLxNOuM",
+  authDomain: "the-first-87166.firebaseapp.com",
+  projectId: "the-first-87166",
+  storageBucket: "the-first-87166.firebasestorage.app",
+  messagingSenderId: "734548282123",
+  appId: "1:734548282123:web:d5e6e903809d21fbc2700e"
+};
+const SUPABASE_URL = "https://xhslsfaitgopzcmofnfu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ET8R54UuzHL85UD-QqeIyQ_kl9h_1t6";
+const BUCKET = "projects";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let isAdmin = false, rows = [];
+
+function render(){
+  const list = $("list"); list.textContent = "";
+  if(!rows.length){ list.innerHTML = '<span class="empty">لا توجد مشاريع بعد</span>'; return; }
+  rows.forEach(r => {
+    const d = document.createElement("div"); d.className = "row";
+    const n = document.createElement("span"); n.className = "name"; n.textContent = r.name;
+    const mid = document.createElement("span");
+    if(r.url && r.url.startsWith("https://")){
+      const a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = r.fileName || "فتح الملف"; mid.appendChild(a);
+    }
+    d.append(n, mid);
+    if(isAdmin){
+      const b = document.createElement("button"); b.className = "del"; b.textContent = "حذف";
+      b.onclick = async () => {
+        if(!confirm("حذف هذا الطالب؟")) return;
+        try{ if(r.path) await sb.storage.from(BUCKET).remove([r.path]); }catch(e){}
+        await deleteDoc(doc(db, "students", r.id));
+      };
+      d.appendChild(b);
+    }
+    list.appendChild(d);
+  });
+}
+
+onSnapshot(query(collection(db, "students"), orderBy("created", "desc")), snap => {
+  rows = snap.docs.map(d => ({ id: d.id, ...d.data() })); render();
+}, () => { $("list").textContent = "تعذّر تحميل البيانات"; });
+
+onAuthStateChanged(auth, user => {
+  isAdmin = !!user;
+  $("adminBox").hidden = !isAdmin;
+  $("loginBox").hidden = true;
+  $("logoutBtn").hidden = !isAdmin;
+  $("toggleLogin").hidden = isAdmin;
+  render();
+});
+
+$("toggleLogin").onclick = () => { $("loginBox").hidden = !$("loginBox").hidden; };
+$("logoutBtn").onclick = async () => { await sb.auth.signOut(); await signOut(auth); };
+
+$("loginBtn").onclick = async () => {
+  const email = $("email").value.trim(), pass = $("pass").value;
+  $("loginMsg").textContent = "";
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+    const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if(error) $("loginMsg").textContent = "تم الدخول، لكن رفع الملفات محتاج نفس الباسورد في Supabase";
+  }catch(e){ $("loginMsg").textContent = "الإيميل أو الباسورد غلط"; }
+};
+
+$("saveBtn").onclick = async () => {
+  const btn = $("saveBtn"), msg = $("msg");
+  const name = $("name").value.trim(), f = $("file").files[0];
+  if(!name){ msg.textContent = "اكتب اسم الطالب"; return; }
+  btn.disabled = true; msg.textContent = "جاري الحفظ…";
+  try{
+    let url = "", path = "";
+    if(f){
+      path = Date.now() + "_" + f.name.replace(/[^\w.\-]/g, "_");
+      const { error } = await sb.storage.from(BUCKET).upload(path, f);
+      if(error) throw error;
+      url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    }
+    await addDoc(collection(db, "students"), { name, fileName: f ? f.name : "", url, path, created: serverTimestamp() });
+    $("name").value = ""; $("file").value = ""; msg.textContent = "تم الحفظ ✓";
+  }catch(e){ msg.textContent = "حصل خطأ: " + (e.message || "جرّب تاني"); }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>

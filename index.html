@@ -87,7 +87,7 @@ html[data-theme=dark] .card:hover,html[data-theme=dark] .card:focus-within{box-s
 button.menu-btn,button.menu-close{width:42px;height:42px;padding:0;background:var(--card)!important;color:var(--blue)!important;border:2px solid var(--line);box-shadow:none;font-size:22px;line-height:1}
 button.menu-btn{position:fixed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .menu-btn span{width:20px;height:3px;border-radius:2px;background:currentColor}
-#sideMenu{position:fixed;top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;margin:0;width:min(280px,80vw);height:100%;max-height:100%;border:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 16px;background:var(--bg);color:var(--blue);box-shadow:0 0 30px rgba(0,0,0,.25)}
+#sideMenu{overflow-y:auto;position:fixed;top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;margin:0;width:min(280px,80vw);height:100%;max-height:100%;border:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 16px;background:var(--bg);color:var(--blue);box-shadow:0 0 30px rgba(0,0,0,.25)}
 #sideMenu::backdrop{background:rgba(5,12,35,.45)}
 #sideMenu ul{list-style:none;padding:0;margin:16px 0 0}
 #sideMenu li{border:2px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;font-weight:700;background:var(--card)}
@@ -95,12 +95,14 @@ button.menu-btn{position:fixed;display:flex;flex-direction:column;align-items:ce
 #sideMenu li a{display:block;padding:16px;color:inherit;text-decoration:none}
 .student-head{text-align:center;margin-bottom:24px}
 .student-head a{color:var(--muted)}
-textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font:inherit;color:var(--blue);background:var(--card);margin-bottom:16px}
+select,textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font:inherit;color:var(--blue);background:var(--card);margin-bottom:16px}
 .row{flex-wrap:wrap}
 .answer{flex-basis:100%;white-space:pre-wrap;color:var(--muted)}
 .student-page main>h1,.student-page .bar,.student-page .sub{display:none}
 .student-head{margin-top:72px}
 #studentName{font-size:clamp(28px,8vw,44px)}
+body:not(.student-page) #adminBox,body:not(.student-page) #listCard,.student-page #mainProject,.student-page #mainQuestion{display:none}
+#mainProject h2{text-align:center;margin:0;line-height:1.6}
 </style>
 <script>
 (function(){
@@ -165,7 +167,13 @@ document.addEventListener("DOMContentLoaded",function(){
 <label for="name" data-i18n="name">اسم الطالب</label>
 <input type="text" id="name" placeholder="اكتب اسم الطالب هنا" data-i18n-ph="namePh">
 <div id="answerBox" hidden>
-<label for="answer">الإجابة / Answer</label>
+<label for="section">القسم / Section</label>
+<select id="section">
+<option value="">السؤال الفرعي</option>
+<option value="conclusion">الخلاصة والتوصيات</option>
+<option value="references">المراجع والمصادر</option>
+</select>
+<label for="answer">المحتوى / Content</label>
 <textarea id="answer" rows="5"></textarea>
 </div>
 <label for="file" data-i18n="file">ملف المشروع</label>
@@ -174,7 +182,17 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="msg" id="msg"></div>
 </section>
 
-<section class="card">
+<section class="card" id="mainProject">
+<p class="empty" style="text-align:center;margin:0 0 8px;font-weight:700">المشروع</p>
+<h2>الهيكلية ثلاثية الطبقات وآليات الاتصال في تطبيقات الويب</h2>
+</section>
+
+<section class="card" id="mainQuestion">
+<p class="empty" style="text-align:center;margin:0 0 8px;font-weight:700">السؤال الرئيسي</p>
+<p style="text-align:center;margin:0;font-size:18px;font-weight:700;line-height:1.9">إلى أي مدى يحمي تشفير الاتصال (HTTPS) وفصل قاعدة البيانات في طبقة مستقلة البيانات الحساسة في تطبيق ويب ثلاثي الطبقات، وما الذي يحمي كل منهما منه؟</p>
+</section>
+
+<section class="card" id="listCard">
 <h2 data-i18n="projects">المشاريع</h2>
 <div id="list"><span class="empty" data-i18n="loading">جاري التحميل…</span></div>
 </section>
@@ -219,12 +237,12 @@ function render(){
   const page = who ? location.hash.slice(1) : "";
   const shown = rows.filter(r => (r.page || "") === page);
   const ar = document.documentElement.lang === "ar";
-  document.querySelector('label[for="name"]').textContent = page ? (ar ? "السؤال الفرعي" : "Sub-question") : t("name");
-  $("name").placeholder = page ? (ar ? "اكتب السؤال هنا" : "Type the question") : t("namePh");
+  document.querySelector('label[for="name"]').textContent = page ? (!page.startsWith("student-") ? (ar ? "العنوان" : "Title") : ar ? "السؤال الفرعي" : "Sub-question") : t("name");
+  $("name").placeholder = page ? (ar ? "اكتب هنا" : "Type here") : t("namePh");
   document.querySelector('label[for="file"]').textContent = page ? (ar ? "ملف (اختياري)" : "File (optional)") : t("file");
-  $("list").previousElementSibling.textContent = page ? (ar ? "السؤال الفرعي" : "Sub-question") : t("projects");
+  $("list").previousElementSibling.textContent = page ? (!page.startsWith("student-") ? (ar ? "العنوان" : "Title") : ar ? "السؤال الفرعي" : "Sub-question") : t("projects");
   $("answerBox").hidden = !page;
-  if(!shown.length){ list.innerHTML = '<span class="empty">'+(page ? (ar ? "لسه مفيش إضافات" : "Nothing added yet") : t("empty"))+'</span>'; return; }
+  if(!page && !shown.length){ list.innerHTML = '<span class="empty">'+(page ? (ar ? "لسه مفيش إضافات" : "Nothing added yet") : t("empty"))+'</span>'; return; }
   shown.forEach(r => {
     const d = document.createElement("div"); d.className = "row";
     const n = document.createElement("span"); n.className = "name"; n.textContent = r.name;
@@ -246,8 +264,19 @@ function render(){
     if(r.text){
       const p = document.createElement("div"); p.className = "answer"; p.textContent = r.text; d.appendChild(p);
     }
+    d.dataset.sec = r.section || "";
     list.appendChild(d);
   });
+  $("list").previousElementSibling.hidden = !!page;
+  if(page){
+    const items = [...list.querySelectorAll(".row")];
+    [...$("section").options].forEach(o => {
+      const h = document.createElement("h2"); h.textContent = o.textContent; list.appendChild(h);
+      const mine = items.filter(i => i.dataset.sec === o.value);
+      if(mine.length) list.append(...mine);
+      else { const e = document.createElement("p"); e.className = "empty"; e.textContent = ar ? "لسه مفيش إضافات" : "Nothing added yet"; list.appendChild(e); }
+    });
+  }
 }
 
 onSnapshot(query(collection(db, "students"), orderBy("created", "desc")), snap => {
@@ -287,7 +316,7 @@ $("saveBtn").onclick = async () => {
   const name = $("name").value.trim(), f = $("file").files[0];
   const page = $("studentHead").hidden ? "" : location.hash.slice(1);
   const text = page ? $("answer").value.trim() : "";
-  if(!name){ msg.textContent = page ? "اكتب السؤال" : t("needName"); return; }
+  if(!name){ msg.textContent = page ? "اكتب العنوان أو السؤال" : t("needName"); return; }
   btn.disabled = true; msg.textContent = t("saving");
   try{
     let url = "", path = "";
@@ -297,7 +326,7 @@ $("saveBtn").onclick = async () => {
       if(error) throw error;
       url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
-    await addDoc(collection(db, "students"), { name, text, page, fileName: f ? f.name : "", url, path, created: serverTimestamp() });
+    await addDoc(collection(db, "students"), { name, text, page, section: page ? $("section").value : "", fileName: f ? f.name : "", url, path, created: serverTimestamp() });
     $("name").value = ""; $("answer").value = ""; $("file").value = ""; msg.textContent = t("saved");
   }catch(e){ msg.textContent = t("err") + (e.message || "جرّب تاني"); }
   btn.disabled = false;
@@ -313,7 +342,7 @@ function show(){
  if(m.open)m.close();
  document.body.classList.toggle("student-page",!!a);
  document.getElementById("studentHead").hidden=!a;
- document.getElementById("studentName").textContent=a?(a.getAttribute("href")==="#student-1"?"الطالب: ":"الطالبة: ")+a.textContent:"";
+ document.getElementById("studentName").textContent=a?(a.hash.indexOf("#student-")!==0?"":a.hash==="#student-1"?"الطالب: ":"الطالبة: ")+a.textContent:"";
  window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",show);

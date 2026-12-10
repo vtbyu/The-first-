@@ -81,6 +81,26 @@ html[data-theme=dark] h1{text-shadow:0 6px 28px rgba(122,168,255,.35)}
 html[data-theme=dark] body::before{background:radial-gradient(circle,rgba(70,110,255,.35) 0%,rgba(70,110,255,0) 70%)}
 html[data-theme=dark] body::after{background:radial-gradient(circle,rgba(60,140,255,.28) 0%,rgba(60,140,255,0) 70%)}
 html[data-theme=dark] .card:hover,html[data-theme=dark] .card:focus-within{box-shadow:0 12px 30px rgba(0,0,0,.5)}
+
+/* ===== القائمة الجانبية ===== */
+.menu-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:12px;z-index:5}
+button.menu-btn,button.menu-close{width:42px;height:42px;padding:0;background:var(--card)!important;color:var(--blue)!important;border:2px solid var(--line);box-shadow:none;font-size:22px;line-height:1}
+button.menu-btn{position:fixed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu-btn span{width:20px;height:3px;border-radius:2px;background:currentColor}
+#sideMenu{position:fixed;top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;margin:0;width:min(280px,80vw);height:100%;max-height:100%;border:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 16px;background:var(--bg);color:var(--blue);box-shadow:0 0 30px rgba(0,0,0,.25)}
+#sideMenu::backdrop{background:rgba(5,12,35,.45)}
+#sideMenu ul{list-style:none;padding:0;margin:16px 0 0}
+#sideMenu li{border:2px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;font-weight:700;background:var(--card)}
+#sideMenu li{padding:0}
+#sideMenu li a{display:block;padding:16px;color:inherit;text-decoration:none}
+.student-head{text-align:center;margin-bottom:24px}
+.student-head a{color:var(--muted)}
+textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font:inherit;color:var(--blue);background:var(--card);margin-bottom:16px}
+.row{flex-wrap:wrap}
+.answer{flex-basis:100%;white-space:pre-wrap;color:var(--muted)}
+.student-page main>h1,.student-page .bar,.student-page .sub{display:none}
+.student-head{margin-top:72px}
+#studentName{font-size:clamp(28px,8vw,44px)}
 </style>
 <script>
 (function(){
@@ -108,17 +128,29 @@ apply(false);
 document.addEventListener("DOMContentLoaded",function(){
  apply(false);
  document.getElementById("langBtn").onclick=function(){S.lang=S.lang==="ar"?"en":"ar";save();apply(true)};
- document.getElementById("themeBtn").onclick=function(){S.theme=S.theme==="dark"?"light":"dark";save();apply(false)};
+ document.getElementById("themeBtn").onclick=function(){S.theme=S.theme==="dark"?"light":"dark";save();apply(true)};
 });
 })();
 </script>
 </head>
 <body>
+<button type="button" class="menu-btn" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button>
+<dialog id="sideMenu" aria-label="القائمة">
+<button type="button" class="menu-close" id="menuClose" aria-label="إغلاق">×</button>
+<ul>
+<li><a href="#student-1">علاء محمد</a></li>
+<li><a href="#student-2">رنا على مبروك</a></li>
+<li><a href="#student-3">جنة عزت</a></li>
+<li><a href="#student-4">هند حسين</a></li>
+</ul>
+</dialog>
 <div class="tools"><button class="tbtn" id="langBtn" aria-label="Language">EN</button><button class="tbtn" id="themeBtn" aria-label="Theme">☾</button></div>
 <main>
 <h1 aria-label="the first"><span style="--i:0">t</span><span style="--i:1">h</span><span style="--i:2">e</span><span style="--i:3">&nbsp;</span><span style="--i:4">f</span><span style="--i:5">i</span><span style="--i:6">r</span><span style="--i:7">s</span><span style="--i:8">t</span></h1>
 <div class="bar"></div>
 <p class="sub" data-i18n="sub">منصة مشاريع الطلاب</p>
+
+<div class="student-head" id="studentHead" hidden><h2 id="studentName"></h2><a href="#home">الرئيسية / Home</a></div>
 
 <section class="card" id="loginBox" hidden>
 <label for="email" data-i18n="email">الإيميل</label>
@@ -132,6 +164,10 @@ document.addEventListener("DOMContentLoaded",function(){
 <section class="card" id="adminBox" hidden>
 <label for="name" data-i18n="name">اسم الطالب</label>
 <input type="text" id="name" placeholder="اكتب اسم الطالب هنا" data-i18n-ph="namePh">
+<div id="answerBox" hidden>
+<label for="answer">الإجابة / Answer</label>
+<textarea id="answer" rows="5"></textarea>
+</div>
 <label for="file" data-i18n="file">ملف المشروع</label>
 <input type="file" id="file">
 <button id="saveBtn" data-i18n="save">حفظ</button>
@@ -178,8 +214,18 @@ let isAdmin = false, rows = [];
 
 function render(){
   const list = $("list"); list.textContent = "";
-  if(!rows.length){ list.innerHTML = '<span class="empty">'+t("empty")+'</span>'; return; }
-  rows.forEach(r => {
+  const link = document.querySelector('#sideMenu a[href="'+location.hash+'"]');
+  const who = link ? link.textContent : "";
+  const page = who ? location.hash.slice(1) : "";
+  const shown = rows.filter(r => (r.page || "") === page);
+  const ar = document.documentElement.lang === "ar";
+  document.querySelector('label[for="name"]').textContent = page ? (ar ? "السؤال الفرعي" : "Sub-question") : t("name");
+  $("name").placeholder = page ? (ar ? "اكتب السؤال هنا" : "Type the question") : t("namePh");
+  document.querySelector('label[for="file"]').textContent = page ? (ar ? "ملف (اختياري)" : "File (optional)") : t("file");
+  $("list").previousElementSibling.textContent = page ? (ar ? "السؤال الفرعي" : "Sub-question") : t("projects");
+  $("answerBox").hidden = !page;
+  if(!shown.length){ list.innerHTML = '<span class="empty">'+(page ? (ar ? "لسه مفيش إضافات" : "Nothing added yet") : t("empty"))+'</span>'; return; }
+  shown.forEach(r => {
     const d = document.createElement("div"); d.className = "row";
     const n = document.createElement("span"); n.className = "name"; n.textContent = r.name;
     const mid = document.createElement("span");
@@ -191,11 +237,14 @@ function render(){
     if(isAdmin){
       const b = document.createElement("button"); b.className = "del"; b.textContent = t("del");
       b.onclick = async () => {
-        if(!confirm(t("confirmDel"))) return;
+        if(!confirm((page ? (ar ? "حذف؟" : "Delete?") : t("confirmDel")))) return;
         try{ if(r.path) await sb.storage.from(BUCKET).remove([r.path]); }catch(e){}
         await deleteDoc(doc(db, "students", r.id));
       };
       d.appendChild(b);
+    }
+    if(r.text){
+      const p = document.createElement("div"); p.className = "answer"; p.textContent = r.text; d.appendChild(p);
     }
     list.appendChild(d);
   });
@@ -215,6 +264,11 @@ onAuthStateChanged(auth, user => {
 });
 
 window.addEventListener("langchange", render);
+window.addEventListener("hashchange", () => {
+  $("sideMenu").close();
+  $("name").value = ""; $("answer").value = ""; $("file").value = ""; $("msg").textContent = "";
+  render(); window.scrollTo(0,0);
+});
 $("toggleLogin").onclick = () => { $("loginBox").hidden = !$("loginBox").hidden; };
 $("logoutBtn").onclick = async () => { await sb.auth.signOut(); await signOut(auth); };
 
@@ -231,7 +285,9 @@ $("loginBtn").onclick = async () => {
 $("saveBtn").onclick = async () => {
   const btn = $("saveBtn"), msg = $("msg");
   const name = $("name").value.trim(), f = $("file").files[0];
-  if(!name){ msg.textContent = t("needName"); return; }
+  const page = $("studentHead").hidden ? "" : location.hash.slice(1);
+  const text = page ? $("answer").value.trim() : "";
+  if(!name){ msg.textContent = page ? "اكتب السؤال" : t("needName"); return; }
   btn.disabled = true; msg.textContent = t("saving");
   try{
     let url = "", path = "";
@@ -241,11 +297,29 @@ $("saveBtn").onclick = async () => {
       if(error) throw error;
       url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
-    await addDoc(collection(db, "students"), { name, fileName: f ? f.name : "", url, path, created: serverTimestamp() });
-    $("name").value = ""; $("file").value = ""; msg.textContent = t("saved");
+    await addDoc(collection(db, "students"), { name, text, page, fileName: f ? f.name : "", url, path, created: serverTimestamp() });
+    $("name").value = ""; $("answer").value = ""; $("file").value = ""; msg.textContent = t("saved");
   }catch(e){ msg.textContent = t("err") + (e.message || "جرّب تاني"); }
   btn.disabled = false;
 };
+</script>
+<script>
+(function(){
+var m=document.getElementById("sideMenu");
+document.getElementById("menuBtn").onclick=function(){m.showModal()};
+document.getElementById("menuClose").onclick=function(){m.close()};
+function show(){
+ var a=document.querySelector('#sideMenu a[href="'+location.hash+'"]');
+ if(m.open)m.close();
+ document.body.classList.toggle("student-page",!!a);
+ document.getElementById("studentHead").hidden=!a;
+ document.getElementById("studentName").textContent=a?(a.getAttribute("href")==="#student-1"?"الطالب: ":"الطالبة: ")+a.textContent:"";
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",show);
+show();
+m.onclick=function(e){var r=m.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)m.close()};
+})();
 </script>
 </body>
 </html>

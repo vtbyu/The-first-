@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the first</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a56db">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--blue:#1a56db;--line:#d6e0f5;--muted:#5b6b8c}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--blue);font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 20px 48px}
+h1{font-family:Georgia,serif;font-size:clamp(48px,14vw,84px);text-align:center;margin:24px 0 8px;direction:ltr}
+.sub{text-align:center;color:var(--muted);margin:0 0 32px}
+.card{border:2px solid var(--line);border-radius:16px;padding:20px;margin-bottom:24px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:16px;color:var(--blue);margin-bottom:16px;background:#fff}
+input[type=file]{border:2px dashed var(--blue)}
+button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 24px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+button:disabled{opacity:.5}
+.msg{margin-top:10px;font-size:14px;min-height:20px}
+h2{font-size:20px;margin:0 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row a{color:var(--blue);font-weight:700}
+.name{font-weight:700;word-break:break-word}
+.del{background:none;color:#b42318;width:auto;padding:6px 10px;font-size:14px;border:1px solid #f0c9c5}
+.empty{color:var(--muted)}
+.link{background:none;color:var(--muted);font-size:13px;width:auto;padding:0;text-decoration:underline;font-weight:400}
+.foot{text-align:center}
+
+/* ===== تصميم وحركة ===== */
+:root{--ink:#0f2a6b;--pale:#eef3ff}
+body{position:relative;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:0;border-radius:50%;pointer-events:none;filter:blur(8px)}
+body::before{width:360px;height:360px;top:-120px;right:-100px;background:radial-gradient(circle,#cfe0ff 0%,rgba(207,224,255,0) 70%);animation:float1 14s ease-in-out infinite}
+body::after{width:300px;height:300px;bottom:-100px;left:-80px;background:radial-gradient(circle,#dbe8ff 0%,rgba(219,232,255,0) 70%);animation:float2 17s ease-in-out infinite}
+@keyframes float1{50%{transform:translate(-40px,60px) scale(1.15)}}
+@keyframes float2{50%{transform:translate(50px,-50px) scale(1.2)}}
+main{position:relative;z-index:1}
+h1{color:var(--blue);text-shadow:0 6px 24px rgba(26,86,219,.18);margin-bottom:6px}
+h1 span{display:inline-block;animation:drop .75s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes drop{from{opacity:0;transform:translateY(-46px) rotate(-8deg) scale(.8)}to{opacity:1;transform:none}}
+.bar{height:4px;width:0;margin:0 auto 14px;border-radius:4px;background:linear-gradient(90deg,#1a56db,#78a6ff,#1a56db);background-size:200% 100%;animation:grow .9s .85s cubic-bezier(.2,.8,.2,1) forwards,flow 3s linear infinite}
+@keyframes grow{to{width:min(220px,50%)}}
+@keyframes flow{to{background-position:-200% 0}}
+.sub{opacity:0;animation:fade .8s 1.2s forwards}
+@keyframes fade{to{opacity:1}}
+.card{background:#fff;transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover,.card:focus-within{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 12px 30px rgba(26,86,219,.14)}
+input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(26,86,219,.15)}
+button{position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s,background .2s}
+button:not(.link):not(.del):hover{background:var(--ink);box-shadow:0 8px 20px rgba(26,86,219,.35)}
+button:not(.link):not(.del):active{transform:scale(.97)}
+#saveBtn::after,#loginBtn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.2s 1.5s infinite}
+@keyframes shine{to{left:130%}}
+.row{border-radius:10px;padding-inline:8px;transition:background .2s,transform .2s}
+.row:hover{background:var(--pale);transform:translateX(-4px)}
+.row a{text-decoration:none;border-bottom:2px solid transparent;transition:border-color .2s}
+.row a:hover{border-color:var(--blue)}
+.msg{transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar{width:min(220px,50%)}.sub,h1 span{opacity:1}}
+
+/* ===== لغة + وضع داكن + توقيع ===== */
+:root{--bg:#fff;--card:#fff}
+body{background:var(--bg)}
+.card,input{background:var(--card)}
+.tools{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-end:12px;z-index:5;display:flex;gap:8px}
+.tools button.tbtn{width:auto;min-width:42px;height:42px;border-radius:21px;padding:0 14px;font-size:16px;font-weight:700;background:var(--card)!important;color:var(--blue)!important;border:2px solid var(--line);box-shadow:none}
+.tools button.tbtn:hover{background:var(--pale)!important;box-shadow:none}
+.credit{text-align:center;margin-top:28px;font-size:14px;color:var(--muted)}
+.credit b{color:var(--blue)}
+html[data-theme=dark]{--bg:#0a1024;--card:#101a3a;--blue:#7aa8ff;--line:#26335f;--muted:#9fb0d6;--ink:#a8c4ff;--pale:#16224d;color-scheme:dark}
+html[data-theme=dark] button:not(.link):not(.del):not(.tbtn){background:#2f6df0;color:#fff}
+html[data-theme=dark] button:not(.link):not(.del):not(.tbtn):hover{background:#4a82ff;box-shadow:0 8px 20px rgba(47,109,240,.4)}
+html[data-theme=dark] .del{color:#ff8a80;border-color:#5a2a2a}
+html[data-theme=dark] h1{text-shadow:0 6px 28px rgba(122,168,255,.35)}
+html[data-theme=dark] body::before{background:radial-gradient(circle,rgba(70,110,255,.35) 0%,rgba(70,110,255,0) 70%)}
+html[data-theme=dark] body::after{background:radial-gradient(circle,rgba(60,140,255,.28) 0%,rgba(60,140,255,0) 70%)}
+html[data-theme=dark] .card:hover,html[data-theme=dark] .card:focus-within{box-shadow:0 12px 30px rgba(0,0,0,.5)}
+
+/* ===== القائمة الجانبية ===== */
+.menu-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:12px;z-index:5}
+button.menu-btn,button.menu-close{width:42px;height:42px;padding:0;background:var(--card)!important;color:var(--blue)!important;border:2px solid var(--line);box-shadow:none;font-size:22px;line-height:1}
+button.menu-btn{position:fixed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu-btn span{width:20px;height:3px;border-radius:2px;background:currentColor}
+#sideMenu{position:fixed;top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;margin:0;width:min(280px,80vw);height:100%;max-height:100%;border:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 16px;background:var(--bg);color:var(--blue);box-shadow:0 0 30px rgba(0,0,0,.25)}
+#sideMenu::backdrop{background:rgba(5,12,35,.45)}
+#sideMenu ul{list-style:none;padding:0;margin:16px 0 0}
+#sideMenu li{border:2px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;font-weight:700;background:var(--card)}
+#sideMenu li{padding:0}
+#sideMenu li a{display:block;padding:16px;color:inherit;text-decoration:none}
+.student-head{text-align:center;margin-bottom:24px}
+.student-head a{color:var(--muted)}
+textarea{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font:inherit;color:var(--blue);background:var(--card);margin-bottom:16px}
+.row{flex-wrap:wrap}
+.answer{flex-basis:100%;white-space:pre-wrap;color:var(--muted)}
+.student-page main>h1,.student-page .bar,.student-page .sub{display:none}
+.student-head{margin-top:72px}
+#studentName{font-size:clamp(28px,8vw,44px)}
+</style>
+<script>
+(function(){
+var D={
+ar:{sub:"منصة مشاريع الطلاب",email:"الإيميل",pass:"الباسورد",login:"دخول",name:"اسم الطالب",namePh:"اكتب اسم الطالب هنا",file:"ملف المشروع",save:"حفظ",projects:"المشاريع",adminLogin:"دخول الأدمن",logout:"تسجيل خروج",loading:"جاري التحميل…",empty:"لا توجد مشاريع بعد",open:"فتح الملف",del:"حذف",confirmDel:"حذف هذا الطالب؟",loadErr:"تعذّر تحميل البيانات",badLogin:"الإيميل أو الباسورد غلط",sbLogin:"تم الدخول، لكن رفع الملفات محتاج نفس الباسورد في Supabase",needName:"اكتب اسم الطالب",saving:"جاري الحفظ…",saved:"تم الحفظ ✓",err:"حصل خطأ: ",credit:"تأليف المطور <b>علاء محمد</b>",langBtn:"EN"},
+en:{sub:"Student projects platform",email:"Email",pass:"Password",login:"Sign in",name:"Student name",namePh:"Type the student's name",file:"Project file",save:"Save",projects:"Projects",adminLogin:"Admin sign-in",logout:"Sign out",loading:"Loading…",empty:"No projects yet",open:"Open file",del:"Delete",confirmDel:"Delete this student?",loadErr:"Couldn't load the data",badLogin:"Wrong email or password",sbLogin:"Signed in, but file uploads need the same password in Supabase",needName:"Enter the student's name",saving:"Saving…",saved:"Saved ✓",err:"Something went wrong: ",credit:"Developed by <b>Alaa Mohamed</b>",langBtn:"عربي"}};
+var S={lang:"ar",theme:"light"};
+try{S.lang=localStorage.getItem("lang")||"ar";S.theme=localStorage.getItem("theme")||"light"}catch(e){}
+function t(k){return (D[S.lang]&&D[S.lang][k])||D.ar[k]||k}
+function apply(fire){
+ var h=document.documentElement;
+ h.lang=S.lang;h.dir=S.lang==="ar"?"rtl":"ltr";h.setAttribute("data-theme",S.theme);
+ var m=document.querySelector("meta[name=theme-color]");if(m)m.content=S.theme==="dark"?"#0a1024":"#1a56db";
+ if(!document.body)return;
+ document.querySelectorAll("[data-i18n]").forEach(function(e){e.textContent=t(e.getAttribute("data-i18n"))});
+ document.querySelectorAll("[data-i18n-html]").forEach(function(e){e.innerHTML=t(e.getAttribute("data-i18n-html"))});
+ document.querySelectorAll("[data-i18n-ph]").forEach(function(e){e.placeholder=t(e.getAttribute("data-i18n-ph"))});
+ var l=document.getElementById("langBtn"),b=document.getElementById("themeBtn");
+ if(l)l.textContent=t("langBtn");if(b)b.textContent=S.theme==="dark"?"☀":"☾";
+ if(fire)window.dispatchEvent(new Event("langchange"));
+}
+function save(){try{localStorage.setItem("lang",S.lang);localStorage.setItem("theme",S.theme)}catch(e){}}
+window.i18n={t:t,apply:apply};
+apply(false);
+document.addEventListener("DOMContentLoaded",function(){
+ apply(false);
+ document.getElementById("langBtn").onclick=function(){S.lang=S.lang==="ar"?"en":"ar";save();apply(true)};
+ document.getElementById("themeBtn").onclick=function(){S.theme=S.theme==="dark"?"light":"dark";save();apply(true)};
+});
+})();
+</script>
+</head>
+<body>
+<button type="button" class="menu-btn" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button>
+<dialog id="sideMenu" aria-label="القائمة">
+<button type="button" class="menu-close" id="menuClose" aria-label="إغلاق">×</button>
+<ul>
+<li><a href="#student-1">علاء محمد</a></li>
+<li><a href="#student-2">رنا على مبروك</a></li>
+<li><a href="#student-3">جنة عزت</a></li>
+<li><a href="#student-4">هند حسين</a></li>
+</ul>
+</dialog>
+<div class="tools"><button class="tbtn" id="langBtn" aria-label="Language">EN</button><button class="tbtn" id="themeBtn" aria-label="Theme">☾</button></div>
+<main>
+<h1 aria-label="the first"><span style="--i:0">t</span><span style="--i:1">h</span><span style="--i:2">e</span><span style="--i:3">&nbsp;</span><span style="--i:4">f</span><span style="--i:5">i</span><span style="--i:6">r</span><span style="--i:7">s</span><span style="--i:8">t</span></h1>
+<div class="bar"></div>
+<p class="sub" data-i18n="sub">منصة مشاريع الطلاب</p>
+
+<div class="student-head" id="studentHead" hidden><h2 id="studentName"></h2><a href="#home">الرئيسية / Home</a></div>
+
+<section class="card" id="loginBox" hidden>
+<label for="email" data-i18n="email">الإيميل</label>
+<input type="email" id="email" dir="ltr">
+<label for="pass" data-i18n="pass">الباسورد</label>
+<input type="password" id="pass" dir="ltr">
+<button id="loginBtn" data-i18n="login">دخول</button>
+<div class="msg" id="loginMsg"></div>
+</section>
+
+<section class="card" id="adminBox" hidden>
+<label for="name" data-i18n="name">اسم الطالب</label>
+<input type="text" id="name" placeholder="اكتب اسم الطالب هنا" data-i18n-ph="namePh">
+<div id="answerBox" hidden>
+<label for="answer">الإجابة / Answer</label>
+<textarea id="answer" rows="5"></textarea>
+</div>
+<label for="file" data-i18n="file">ملف المشروع</label>
+<input type="file" id="file">
+<button id="saveBtn" data-i18n="save">حفظ</button>
+<div class="msg" id="msg"></div>
+</section>
+
+<section class="card">
+<h2 data-i18n="projects">المشاريع</h2>
+<div id="list"><span class="empty" data-i18n="loading">جاري التحميل…</span></div>
+</section>
+
+<div class="foot">
+<button class="link" id="toggleLogin" data-i18n="adminLogin">دخول الأدمن</button>
+<button class="link" id="logoutBtn" data-i18n="logout" hidden>تسجيل خروج</button>
+</div>
+<footer class="credit" data-i18n-html="credit">تأليف المطور <b>علاء محمد</b></footer>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAUItz8SMeIDepKP8diDUJ6kElzmLxNOuM",
+  authDomain: "the-first-87166.firebaseapp.com",
+  projectId: "the-first-87166",
+  storageBucket: "the-first-87166.firebasestorage.app",
+  messagingSenderId: "734548282123",
+  appId: "1:734548282123:web:d5e6e903809d21fbc2700e"
+};
+const SUPABASE_URL = "https://xhslsfaitgopzcmofnfu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ET8R54UuzHL85UD-QqeIyQ_kl9h_1t6";
+const BUCKET = "projects";
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const t = k => window.i18n.t(k);
+let isAdmin = false, rows = [];
+
+function render(){
+  const list = $("list"); list.textContent = "";
+  const link = document.querySelector('#sideMenu a[href="'+location.hash+'"]');
+  const who = link ? link.textContent : "";
+  const page = who ? location.hash.slice(1) : "";
+  const shown = rows.filter(r => (r.page || "") === page);
+  const ar = document.documentElement.lang === "ar";
+  document.querySelector('label[for="name"]').textContent = page ? (ar ? "السؤال الفرعي" : "Sub-question") : t("name");
+  $("name").placeholder = page ? (ar ? "اكتب السؤال هنا" : "Type the question") : t("namePh");
+  document.querySelector('label[for="file"]').textContent = page ? (ar ? "ملف (اختياري)" : "File (optional)") : t("file");
+  $("list").previousElementSibling.textContent = page ? (ar ? "السؤال الفرعي" : "Sub-question") : t("projects");
+  $("answerBox").hidden = !page;
+  if(!shown.length){ list.innerHTML = '<span class="empty">'+(page ? (ar ? "لسه مفيش إضافات" : "Nothing added yet") : t("empty"))+'</span>'; return; }
+  shown.forEach(r => {
+    const d = document.createElement("div"); d.className = "row";
+    const n = document.createElement("span"); n.className = "name"; n.textContent = r.name;
+    const mid = document.createElement("span");
+    if(r.url && r.url.startsWith("https://")){
+      const a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = r.fileName || t("open"); mid.appendChild(a);
+    }
+    d.append(n, mid);
+    if(isAdmin){
+      const b = document.createElement("button"); b.className = "del"; b.textContent = t("del");
+      b.onclick = async () => {
+        if(!confirm((page ? (ar ? "حذف؟" : "Delete?") : t("confirmDel")))) return;
+        try{ if(r.path) await sb.storage.from(BUCKET).remove([r.path]); }catch(e){}
+        await deleteDoc(doc(db, "students", r.id));
+      };
+      d.appendChild(b);
+    }
+    if(r.text){
+      const p = document.createElement("div"); p.className = "answer"; p.textContent = r.text; d.appendChild(p);
+    }
+    list.appendChild(d);
+  });
+}
+
+onSnapshot(query(collection(db, "students"), orderBy("created", "desc")), snap => {
+  rows = snap.docs.map(d => ({ id: d.id, ...d.data() })); render();
+}, () => { $("list").textContent = t("loadErr"); });
+
+onAuthStateChanged(auth, user => {
+  isAdmin = !!user;
+  $("adminBox").hidden = !isAdmin;
+  $("loginBox").hidden = true;
+  $("logoutBtn").hidden = !isAdmin;
+  $("toggleLogin").hidden = isAdmin;
+  render();
+});
+
+window.addEventListener("langchange", render);
+window.addEventListener("hashchange", () => {
+  $("sideMenu").close();
+  $("name").value = ""; $("answer").value = ""; $("file").value = ""; $("msg").textContent = "";
+  render(); window.scrollTo(0,0);
+});
+$("toggleLogin").onclick = () => { $("loginBox").hidden = !$("loginBox").hidden; };
+$("logoutBtn").onclick = async () => { await sb.auth.signOut(); await signOut(auth); };
+
+$("loginBtn").onclick = async () => {
+  const email = $("email").value.trim(), pass = $("pass").value;
+  $("loginMsg").textContent = "";
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+    const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if(error) $("loginMsg").textContent = t("sbLogin");
+  }catch(e){ $("loginMsg").textContent = t("badLogin"); }
+};
+
+$("saveBtn").onclick = async () => {
+  const btn = $("saveBtn"), msg = $("msg");
+  const name = $("name").value.trim(), f = $("file").files[0];
+  const page = $("studentHead").hidden ? "" : location.hash.slice(1);
+  const text = page ? $("answer").value.trim() : "";
+  if(!name){ msg.textContent = page ? "اكتب السؤال" : t("needName"); return; }
+  btn.disabled = true; msg.textContent = t("saving");
+  try{
+    let url = "", path = "";
+    if(f){
+      path = Date.now() + "_" + f.name.replace(/[^\w.\-]/g, "_");
+      const { error } = await sb.storage.from(BUCKET).upload(path, f);
+      if(error) throw error;
+      url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    }
+    await addDoc(collection(db, "students"), { name, text, page, fileName: f ? f.name : "", url, path, created: serverTimestamp() });
+    $("name").value = ""; $("answer").value = ""; $("file").value = ""; msg.textContent = t("saved");
+  }catch(e){ msg.textContent = t("err") + (e.message || "جرّب تاني"); }
+  btn.disabled = false;
+};
+</script>
+<script>
+(function(){
+var m=document.getElementById("sideMenu");
+document.getElementById("menuBtn").onclick=function(){m.showModal()};
+document.getElementById("menuClose").onclick=function(){m.close()};
+function show(){
+ var a=document.querySelector('#sideMenu a[href="'+location.hash+'"]');
+ if(m.open)m.close();
+ document.body.classList.toggle("student-page",!!a);
+ document.getElementById("studentHead").hidden=!a;
+ document.getElementById("studentName").textContent=a?(a.getAttribute("href")==="#student-1"?"الطالب: ":"الطالبة: ")+a.textContent:"";
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",show);
+show();
+m.onclick=function(e){var r=m.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)m.close()};
+})();
+</script>
+</body>
+</html>
